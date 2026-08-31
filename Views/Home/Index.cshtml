@@ -1,0 +1,143 @@
+﻿@model EstudoMVC.Models.ImportacaoViewModel
+
+@{
+    ViewData["Title"] = "Página Inicial";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Mini CRM</h2>
+        <p class="text-muted mb-0">
+            Gerencie clientes, dívidas e informações de cobrança.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="fw-semibold mb-1">Importar clientes</h5>
+                    <small class="text-muted">
+                        Selecione um arquivo CSV para importar os dados.
+                    </small>
+                </div>
+            </div>
+
+            <div>
+                <form class="d-flex flex-column gap-2" asp-controller="Home" asp-action="ImportarDivida" method="post" enctype="multipart/form-data">
+
+                    <label for="arquivoCsv" class="form-label fw-semibold">
+                        Arquivo CSV
+                    </label>
+
+                    <input name="arquivo"
+                           id="arquivoCsv"
+                           class="form-control"
+                           type="file"
+                           accept=".csv" />
+
+                   
+                    <div>
+                        <button type="submit" class="btn btn-primary px-4" id="btnImportar" disabled>
+                            Importar
+                        </button>
+                        <button type="button" class="btn btn-secondary px-4" id="btnLimpar">
+                            Limpar
+                        </button>
+
+                        <div id="mensagensImportacao">
+                            @if (Model.Erros.Any())
+                            {
+                                <div class="alert alert-danger mt-2" role="alert">
+                                    @foreach (var erro in Model.Erros)
+                                    {
+                                        <p>@erro.Titulo: @erro.Mensagem</p>
+                                    }
+                                </div>
+                            }
+                            else if(Model.TotalImportados > 0)
+                            {
+                                <div class="alert alert-success mt-2" role="alert">Importação sem erros!</div>
+                            }
+                        </div>
+                    </div>
+
+                </form>
+
+                
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white border-0 p-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="fw-semibold mb-1">Clientes</h5>
+                    <small class="text-muted">
+                        Lista de clientes e suas respectivas dívidas.
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th class="px-4">CPF</th>
+                        <th>Cliente</th>
+                        <th>Valor da dívida</th>
+                        <th>Vencimento</th>
+                        <th>Telefone</th>
+                        <th>Status</th>
+                        <th>Credor</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var divida in Model.Dividas.Dividas)
+                    {
+                        <tr>
+                            <td class="px-4 text-muted">@divida.Cpf</td>
+                            <td class="text-muted">@divida.Cliente</td>
+                            <td class="text-muted">@divida.ValorDivida</td>
+                            <td class="text-muted">@divida.Vencimento</td>
+                            <td class="text-muted">@divida.Telefone</td>
+                            <td class="text-muted">@divida.Status</td>
+                            <td class="text-muted">@divida.CredorOriginal</td>
+                        </tr>
+
+                       
+                            
+                    }
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        const arquivoCsv = document.getElementById("arquivoCsv");
+        const botaoImportar = document.getElementById("btnImportar");
+        const limparBtn = document.getElementById("btnLimpar");
+        const importacaoResultado = document.getElementById("mensagensImportacao");
+
+        arquivoCsv.addEventListener("change", () => {
+            botaoImportar.disabled = arquivoCsv.files.length === 0;
+        });
+
+        limparBtn.addEventListener("click", () => {
+            arquivoCsv.value = "";
+            botaoImportar.disabled = true;
+            importacaoResultado.innerHTML = "";
+        });
+    </script>
+}
